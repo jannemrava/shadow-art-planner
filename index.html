@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow Art Planner</title>
+<link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="bulb-ico"></span><span>Shadow Art Planner</span></div>
+  <nav class="steps" id="steps">
+    <button data-go="1"><b>1</b><span data-i18n="step1">Silueta</span></button>
+    <button data-go="2"><b>2</b><span data-i18n="step2">Rám a žárovka</span></button>
+    <button data-go="3"><b>3</b><span data-i18n="step3">Kostky</span></button>
+    <button data-go="4"><b>4</b><span data-i18n="step4">Návrh</span></button>
+    <button data-go="5"><b>5</b><span data-i18n="step5">Náhled a úpravy</span></button>
+    <button data-go="6"><b>6</b><span data-i18n="step6">Export</span></button>
+  </nav>
+  <div class="top-actions">
+    <label class="btn ghost small"><span data-i18n="openProject">Otevřít projekt</span><input type="file" id="projectFile" accept=".json,application/json" hidden></label>
+    <button class="btn ghost small" id="saveProject" data-i18n="saveProject">Uložit projekt</button>
+    <button class="btn ghost small" id="langBtn">EN</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel" id="panel">
+
+    <!-- 1 Silueta -->
+    <section data-step="1">
+      <h2 data-i18n="s1title">1 · Obrázek a silueta</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="imgFile" accept="image/png,image/jpeg,image/svg+xml" hidden>
+        <strong data-i18n="dropTitle">Nahrát obrázek</strong>
+        <small data-i18n="dropHint">PNG, JPG nebo SVG, max. 10 MB. Lze i přetáhnout sem.</small>
+      </label>
+      <div class="row samples">
+        <span class="muted" data-i18n="samples">Ukázky:</span>
+        <button class="btn small" data-sample="bird" data-i18n="sampleBird">Ptáček</button>
+        <button class="btn small" data-sample="gull" data-i18n="sampleGull">Pták v letu</button>
+      </div>
+      <div class="field">
+        <label data-i18n="silMode">Převod na masku</label>
+        <select id="silMode">
+          <option value="auto" data-i18n="modeAuto">Automaticky</option>
+          <option value="luma" data-i18n="modeLuma">Jas (tmavé = silueta)</option>
+          <option value="bg" data-i18n="modeBg">Odlišnost od pozadí</option>
+          <option value="alpha" data-i18n="modeAlpha">Průhlednost (alfa)</option>
+        </select>
+      </div>
+      <div class="field range"><label><span data-i18n="threshold">Práh</span> <output id="thrOut">128</output></label><input type="range" id="threshold" min="1" max="254" value="128"></div>
+      <div class="field range"><label><span data-i18n="smooth">Vyhlazení</span> <output id="blurOut">1</output></label><input type="range" id="blur" min="0" max="6" value="1"></div>
+      <label class="check"><input type="checkbox" id="invert"> <span data-i18n="invert">Invertovat</span></label>
+      <label class="check"><input type="checkbox" id="largest" checked> <span data-i18n="largest">Odstranit drobné skvrny</span></label>
+      <h3 data-i18n="cleanup">Dočištění masky</h3>
+      <div class="seg" id="brushTool">
+        <button data-tool="none" class="on" data-i18n="toolNone">Bez nástroje</button>
+        <button data-tool="paint" data-i18n="toolPaint">Štětec</button>
+        <button data-tool="erase" data-i18n="toolErase">Guma</button>
+      </div>
+      <div class="field range"><label><span data-i18n="brushSize">Velikost štětce</span> <output id="brushOut">16</output></label><input type="range" id="brushSize" min="2" max="80" value="16"></div>
+      <button class="btn small" id="clearEdits" data-i18n="clearEdits">Zrušit ruční úpravy</button>
+      <p class="hint" data-i18n="s1hint">Silueta = tmavá oblast, kterou má vytvořit stín. Oko nebo mezery mezi nohama nech světlé.</p>
+      <div class="nav-btns"><button class="btn primary" data-next="2" data-i18n="next">Pokračovat</button></div>
+    </section>
+
+    <!-- 2 Rám, umístění, žárovka -->
+    <section data-step="2">
+      <h2 data-i18n="s2title">2 · Rám, umístění a žárovka</h2>
+      <h3 data-i18n="frame">Rám</h3>
+      <div class="grid2">
+        <div class="field"><label data-i18n="frameW">Šířka (mm)</label><input type="number" id="frameW" min="100" max="2000" step="10"></div>
+        <div class="field"><label data-i18n="frameH">Výška (mm)</label><input type="number" id="frameH" min="100" max="2000" step="10"></div>
+        <div class="field"><label data-i18n="depth">Hloubka rámu (mm)</label><input type="number" id="depth" min="20" max="500" step="5"></div>
+      </div>
+      <h3 data-i18n="bulb">Žárovka</h3>
+      <div class="grid2">
+        <div class="field"><label data-i18n="bulbH">Výška H nad deskou (mm)</label><input type="number" id="bulbH" min="10" max="480" step="1"></div>
+        <div class="field"><label data-i18n="bulbD">Průměr zdroje D (mm)</label><input type="number" id="bulbD" min="0" max="60" step="0.5"></div>
+        <div class="field"><label data-i18n="socket">Průměr patice (mm)</label><input type="number" id="socket" min="5" max="150" step="1"></div>
+        <div class="field"><label data-i18n="clearance">Odstup od patice (mm)</label><input type="number" id="clearance" min="0" max="50" step="1"></div>
+      </div>
+      <p class="hint" id="rminInfo"></p>
+      <div class="seg" id="lightMode">
+        <button data-light="auto" class="on" data-i18n="lightAuto">Pozice auto</button>
+        <button data-light="manual" data-i18n="lightManual">Ručně (táhni žárovku)</button>
+      </div>
+      <p class="hint" id="lightPos"></p>
+      <h3 data-i18n="placement">Umístění siluety</h3>
+      <div class="field range"><label><span data-i18n="silWidth">Šířka siluety (mm)</span> <output id="silWOut"></output></label><input type="range" id="silW" min="50" max="1000" step="1"></div>
+      <div class="field range"><label><span data-i18n="silRot">Otočení (°)</span> <output id="silROut"></output></label><input type="range" id="silR" min="-180" max="180" step="1"></div>
+      <div class="row"><button class="btn small" id="centerSil" data-i18n="center">Vycentrovat</button><button class="btn small" id="fitSil" data-i18n="fit">Přizpůsobit rámu</button></div>
+      <p class="hint" data-i18n="s2hint">Siluetu posuneš tažením v náhledu, žárovku tažením za patici.</p>
+      <h3 data-i18n="feasTitle">Kontrola proveditelnosti</h3>
+      <label class="check"><input type="checkbox" id="showFeas" checked> <span data-i18n="showFeas">Zobrazit v náhledu</span></label>
+      <ul class="legend" id="feasLegend"></ul>
+      <div class="nav-btns"><button class="btn" data-next="1" data-i18n="back">Zpět</button><button class="btn primary" data-next="3" data-i18n="next">Pokračovat</button></div>
+    </section>
+
+    <!-- 3 Kostky -->
+    <section data-step="3">
+      <h2 data-i18n="s3title">3 · Kostky</h2>
+      <div class="seg" id="blockMode">
+        <button data-mode="suggested" class="on" data-i18n="modeSuggested">Navržené aplikací</button>
+        <button data-mode="given" data-i18n="modeGiven">Zadané</button>
+      </div>
+      <p class="hint" id="modeHint"></p>
+      <div class="field given-only"><label data-i18n="profiles">Profily lišty š × t (mm)</label><input type="text" id="profiles" placeholder="10x10, 10x20"></div>
+      <div class="field given-only"><label data-i18n="heights">Výšky kostek (mm)</label><input type="text" id="heights" placeholder="5-40/5"><small class="muted" data-i18n="heightsHint">Rozsah „5-40/5“ (od-do/krok) nebo seznam „10, 15, 25“.</small></div>
+      <div class="field"><label data-i18n="maxBlocks">Max. počet kostek</label><input type="number" id="maxBlocks" min="10" max="1000" step="10"></div>
+      <div class="field range"><label><span data-i18n="chaos">Míra „chaosu“</span> <output id="chaosOut"></output></label><input type="range" id="chaos" min="0" max="100" step="5"></div>
+      <div class="field"><label data-i18n="seed">Náhodné semínko</label><input type="number" id="seed" min="1" max="99999" step="1"></div>
+      <div class="warn" id="cfgWarn" hidden></div>
+      <div class="nav-btns"><button class="btn" data-next="2" data-i18n="back">Zpět</button><button class="btn primary" data-next="4" data-i18n="next">Pokračovat</button></div>
+    </section>
+
+    <!-- 4 Návrh -->
+    <section data-step="4">
+      <h2 data-i18n="s4title">4 · Návrh rozmístění</h2>
+      <div class="row"><button class="btn primary" id="runBtn" data-i18n="run">Spustit návrh</button><button class="btn" id="cancelBtn" disabled data-i18n="cancel">Zastavit</button></div>
+      <div class="progress"><div id="progBar"></div></div>
+      <p class="hint" id="progText"></p>
+      <div id="report"></div>
+      <div class="nav-btns"><button class="btn" data-next="3" data-i18n="back">Zpět</button><button class="btn primary" data-next="5" data-i18n="next">Pokračovat</button></div>
+    </section>
+
+    <!-- 5 Náhled -->
+    <section data-step="5">
+      <h2 data-i18n="s5title">5 · Náhled a ruční úpravy</h2>
+      <div class="field range"><label><span data-i18n="sens">Citlivost: odchylka H (mm)</span> <output id="dHOut">0</output></label><input type="range" id="dH" min="-10" max="10" step="1" value="0"></div>
+      <p class="hint" data-i18n="sensHint">Simuluje nepřesnou montáž žárovky – kostky zůstávají, mění se jen H.</p>
+      <h3 data-i18n="editing">Úpravy</h3>
+      <div class="seg" id="editTool">
+        <button data-tool="select" class="on" data-i18n="toolSelect">Vybrat / posunout</button>
+        <button data-tool="add" data-i18n="toolAdd">Přidat kostku</button>
+      </div>
+      <div class="field"><label data-i18n="newProfile">Profil a výška nové kostky</label>
+        <div class="row"><select id="addProfile"></select><select id="addHeight"></select></div>
+      </div>
+      <div id="selPanel" class="card" hidden>
+        <div class="row between"><strong id="selTitle"></strong><button class="btn small danger" id="selDelete" data-i18n="delete">Smazat</button></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="profile">Profil</label><select id="selProfile"></select></div>
+          <div class="field"><label data-i18n="height">Výška (mm)</label><select id="selHeight"></select></div>
+        </div>
+        <div class="row">
+          <button class="btn small" data-rot="-15">⟲ 15°</button><button class="btn small" data-rot="-5">⟲ 5°</button>
+          <button class="btn small" data-rot="5">⟳ 5°</button><button class="btn small" data-rot="15">⟳ 15°</button>
+          <button class="btn small" id="selRadial" data-i18n="radial">Radiálně</button>
+        </div>
+        <p class="hint" data-i18n="keysHint">Klávesy: šipky = posun 1 mm, R / E = otočit, + / − = výška, Delete = smazat.</p>
+      </div>
+      <button class="btn small" id="renumber" data-i18n="renumber">Přečíslovat kostky</button>
+      <div class="nav-btns"><button class="btn" data-next="4" data-i18n="back">Zpět</button><button class="btn primary" data-next="6" data-i18n="next">Pokračovat</button></div>
+    </section>
+
+    <!-- 6 Export -->
+    <section data-step="6">
+      <h2 data-i18n="s6title">6 · Export</h2>
+      <div class="grid2">
+        <div class="field"><label data-i18n="paper">Papír</label><select id="paper"><option>A4</option><option>A3</option></select></div>
+        <div class="field"><label data-i18n="kerf">Šířka řezu (mm)</label><input type="number" id="kerf" min="0" max="10" step="0.5"></div>
+        <div class="field"><label data-i18n="stock">Délka lišty (mm)</label><input type="number" id="stock" min="100" max="5000" step="50"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="pdfSil" checked> <span data-i18n="pdfSil">Jemný obrys cílové siluety v šabloně</span></label>
+      <p class="hint" id="tileInfo"></p>
+      <div class="export-btns">
+        <button class="btn primary" id="expPdf" data-i18n="expPdf">Šablona PDF 1:1</button>
+        <button class="btn" id="expCsv" data-i18n="expCsv">Řezný seznam CSV</button>
+        <button class="btn" id="expPngOn" data-i18n="expPngOn">PNG – světlo zap.</button>
+        <button class="btn" id="expPngOff" data-i18n="expPngOff">PNG – světlo vyp.</button>
+        <button class="btn" id="expJson" data-i18n="expJson">Projekt JSON</button>
+      </div>
+      <h3 data-i18n="cutList">Řezný seznam</h3>
+      <div id="cutTable"></div>
+      <p class="hint" data-i18n="printHint">Tiskni ve skutečné velikosti (100 %, bez „přizpůsobit stránce“) a zkontroluj měřítko 100 mm.</p>
+      <div class="nav-btns"><button class="btn" data-next="5" data-i18n="back">Zpět</button></div>
+    </section>
+  </aside>
+
+  <div class="stage-wrap">
+    <div class="stage-bar">
+      <div class="seg" id="viewMode">
+        <button data-view="off" data-i18n="viewOff">Světlo vyp.</button>
+        <button data-view="on" class="on" data-i18n="viewOn">Světlo zap.</button>
+        <button data-view="overlay" data-i18n="viewOverlay">Překryv</button>
+      </div>
+      <div class="score" id="score"></div>
+    </div>
+    <div class="stage" id="stageBox"><canvas id="stage"></canvas><div class="toast" id="toast" hidden></div></div>
+  </div>
+</main>
+
+<script src="js/i18n.js?v=4"></script>
+<script src="js/core.js?v=4"></script>
+<script src="js/samples.js?v=4"></script>
+<script src="js/pdf.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+</body>
+</html>
